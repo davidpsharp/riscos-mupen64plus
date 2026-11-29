@@ -781,6 +781,7 @@ bool Write_Settings(std::vector<Setting> const & settings)
 
 int ChoicesWindow = -1;
 int const ChoicesWidth = 1000;
+int const ChoicesHeight = 776;
 
 struct ChoiceSize { int w, h; char const * text; };
 ChoiceSize const Sizes[] = {{640, 480, "640 \xD7 480"}, {960, 720, "960 \xD7 720"}, {1280, 960, "1280 \xD7 960"}};
@@ -789,7 +790,7 @@ char const * const Cores[] = {"Pure interpreter (slowest)", "Cached interpreter"
 
 // icon numbers
 enum {
-	IcoSizeLabel, IcoSize0, IcoSize1, IcoSize2, IcoFullScreen,
+	IcoSizeLabel, IcoSize0, IcoSize1, IcoSize2, IcoFullScreen, IcoShowFPS,
 	IcoCoreLabel, IcoCore2, IcoCore1, IcoCore0,
 	IcoSoundLabel, IcoSound,
 	IcoNote, IcoEdit, IcoCancel, IcoSave,
@@ -808,7 +809,7 @@ void Create_Choices_Window(void)
 	static char const default_valid[] = "R6,3";
 	static char const action_valid[] = "R5,3";
 	static char const label_valid[] = "";
-	int const height = 724;
+	int const height = ChoicesHeight;
 	memset(&block, 0, sizeof(block));
 	block.w.behind = -1;
 	block.w.flags = 0x84000012;
@@ -835,6 +836,9 @@ void Create_Choices_Window(void)
 	y -= 52;
 	Indirected(block.icons[IcoFullScreen], 64, y - 44, ChoicesWidth - 32, y, option,
 		"Start in full screen (Alt+Enter switches while playing)", option_valid);
+	y -= 52;
+	Indirected(block.icons[IcoShowFPS], 64, y - 44, ChoicesWidth - 32, y, option,
+		"Show the speed in the title bar (VI/s: 60 or 50 is full speed)", option_valid);
 	y -= 76;
 	Indirected(block.icons[IcoCoreLabel], 24, y - 44, 600, y, label, "Emulation", label_valid);
 	y -= 52;
@@ -904,6 +908,7 @@ void Show_Choices(void)
 		Select_Icon(IcoSize0, false);	// another size, set in the file: none of these ticked
 	}
 	Select_Icon(IcoFullScreen, Get_Setting(lines, "Video-General", "Fullscreen") == "True");
+	Select_Icon(IcoShowFPS, Get_Setting(lines, "Video-Rice", "ShowFPS") == "True");
 	std::string core = Get_Setting(lines, "Core", "R4300Emulator");
 	int c = core.empty() ? 2 : atoi(core.c_str());
 	for (int i = 0; i < 3; i++) {
@@ -936,7 +941,7 @@ void Open_Choices(void)
 			screen_w = (size[2] + 1) << size[0];
 			screen_h = (size[3] + 1) << size[1];
 		}
-		int const h = state[4] - state[2] > 0 ? state[4] - state[2] : 724;
+		int const h = state[4] - state[2] > 0 ? state[4] - state[2] : ChoicesHeight;
 		state[1] = (screen_w - ChoicesWidth) / 2;
 		state[2] = (screen_h - h) / 2;
 		state[3] = state[1] + ChoicesWidth;
@@ -970,6 +975,7 @@ void Save_Choices(void)
 		}
 	}
 	settings.push_back({"Video-General", "Fullscreen", Icon_Selected(IcoFullScreen) ? "True" : "False"});
+	settings.push_back({"Video-Rice", "ShowFPS", Icon_Selected(IcoShowFPS) ? "True" : "False"});
 	for (int i = 0; i < 3; i++) {
 		if (Icon_Selected(IcoCore2 + i)) {
 			settings.push_back({"Core", "R4300Emulator", std::to_string(2 - i)});
@@ -1015,7 +1021,7 @@ void Edit_Cfg(void)
 
 void Choices_Click(int icon, int buttons)
 {
-	if (icon == IcoFullScreen || icon == IcoSound) {
+	if (icon == IcoFullScreen || icon == IcoShowFPS || icon == IcoSound) {
 		Select_Icon(icon, !Icon_Selected(icon));
 		return;
 	}

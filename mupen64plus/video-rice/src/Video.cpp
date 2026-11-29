@@ -778,6 +778,32 @@ EXPORT int CALL RomOpen(void)
 //---------------------------------------------------------------------------------------
 EXPORT void CALL UpdateScreen(void)
 {
+#ifdef __riscos__
+    /* riscos-n64: the speed after the game's name in the title, once a second */
+    if(options.bShowFPS)
+    {
+        static unsigned int lastTick=0;
+        static int frames=0;
+        unsigned int nowTick = SDL_GetTicks();
+        frames++;
+        if(lastTick == 0)
+            lastTick = nowTick;
+        else if(lastTick + 1000 <= nowTick)
+        {
+            char name[64], caption[200];
+            int n;
+            snprintf(name, sizeof(name), "%.20s", (char *) g_curRomInfo.szGameName);
+            for (n = (int) strlen(name); n > 0 && name[n - 1] == ' '; n--)
+                name[n - 1] = '\0';
+            snprintf(caption, sizeof(caption), "Mupen64Plus: %s - %.0f VI/s", name[0] ? name : "N64",
+                     frames * 1000.0 / (nowTick - lastTick));
+            CoreVideo_SetCaption(caption);
+            frames = 0;
+            lastTick = nowTick;
+        }
+    }
+    else
+#endif
     if(options.bShowFPS)
     {
         static unsigned int lastTick=0;

@@ -34,8 +34,10 @@ The window must have the input focus (click on it). Other keys:
 
 Settings and saves
 ------------------
-Choices... on the icon's menu sets the window size, full screen at the start, the emulation
-(the dynamic recompiler is the fast one) and sound. They apply from the next game. Its Edit
+Choices... on the icon's menu sets the window size, full screen at the start, the speed in
+the title bar (VI/s, the N64's screen refreshes a second: 60, or 50 for a PAL game, is full
+speed; updated each second, not shown in full screen), the emulation (the dynamic recompiler
+is the fast one) and sound. They apply from the next game. Its Edit
 file button opens all the settings: mupen64plus/cfg, a text file. Edit it between games, as
 the emulator writes it when a game ends (it keeps the save state slot there).
 
