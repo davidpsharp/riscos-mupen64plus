@@ -357,6 +357,18 @@ Lylat Wars, Perfect Dark, Turok 2, in `work/romzip`). On the Pi 4 (5.30, RISC3D 
 - RoMac request 4 (`docs/romac-requests.md`): a Pi-strict mode (alignment faults, stale code
   without a flush via Tarmac's `tarmac_set_code_writes_said`, execute-never), so RoMac catches
   what only a Pi does today.
+- **29 Nov 2026 (0.2.1, PackMan staging 0.2.1-1): Mesa from !MesaLibs, not linked in** (David:
+  the default for his ports now, as Quake 3 0.2.2 and Doom 3 0.2.5). crossdev 1.14, riscos-mesa
+  20.3.5-26 devkit (image `n64-riscos-26`). Mupen64 is a mixed program (riscos-crossdev
+  docs/MIXED.md): UnixLib, SDL, libpng and zlib linked in; libEGL, libOSMesa and libMesaGPU
+  loaded from !MesaLibs through !SharedLibs' ld-riscos/so/2. It stays an ELF (`Mupen64,e1f`,
+  4.4 MB against 31 MB; the zip 2.3 MB against 8.7). `riscos/cmake/SDL2` has
+  `riscos_mesa_shared` (Mupen64) and `riscos_mesa_static` (the probes, and `-DN64_MIXED=OFF`).
+  !Run boots !SharedLibs and !MesaLibs and stops if either is missing; Game sets
+  `Mupen64$LD$Env`. PackMan Depends adds `MesaLibs (>= 20.3.5.0.26), SharedLibs (>= 4.0)`.
+  Tested: RoMac (Apple GPU through RISC3D; the app via !Run, the launcher and Game) and
+  pi4-plato (V3D 4.2, Mesa 26.1.6, PackMan's !MesaLibs -26): Mario, dynarec, no limiter, 1800 VIs
+  in 11.46 s mixed against 11.30 s for a static -26 build (1.4%; both about 157 VI/s).
 
 ## 10. Backlog
 

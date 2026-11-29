@@ -15,7 +15,7 @@ TESTS=build/Mupen64Plus-tests-$V.zip
 M=build/release-manifest.txt
 MT=build/release-tests-manifest.txt
 APP=build/riscos/app/!Mupen64Plus
-test -f "$APP/Mupen64,ff8" || { echo "no $APP: run riscos/package.sh first" >&2; exit 1; }
+ls "$APP"/Mupen64,* >/dev/null 2>&1 || { echo "no $APP: run riscos/package.sh first" >&2; exit 1; }
 test -f build/riscos/gl16,ff8 || { echo "no build/riscos/gl16,ff8: run riscos/build.sh first" >&2; exit 1; }
 
 : > "$M"; : > "$MT"

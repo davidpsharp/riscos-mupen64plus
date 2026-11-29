@@ -48,19 +48,20 @@ Needs
 -----
 - RISC OS 5 on an ARMv7 machine with VFPv3 (a Raspberry Pi 2 or later), or RISC OS on Linux,
   or RoMac.
-- For OpenGL: !RISC3D in !Boot.Resources (0.22 or later on a Pi 4; restart after installing
-  it). It's from https://github.com/adyoull/riscos-risc3d/releases. !MesaLibs isn't needed:
-  the OpenGL libraries are built in. Without RISC3D a box says so when a game starts: Continue
-  draws in software, far too slow to play; Quit stops.
+- For OpenGL: !MesaLibs (riscos-mesa 20.3.5-26 or later) and !SharedLibs in !Boot.Resources,
+  and !RISC3D (0.22 or later on a Pi 4; restart after installing it). The emulator loads
+  OpenGL from !MesaLibs, so a newer one reaches it without a new Mupen64Plus. All three come
+  from PackMan: installing Mupen64Plus there installs them too. !MesaLibs and RISC3D are in
+  Andy Youll's source (https://adyoull.github.io/riscos-packages/pkg/index; PackMan 0.9.8 or
+  later is needed to see !MesaLibs), and SharedLibs is in riscos.info's
+  (http://www.riscos.info/packages/pkg/raspberrypi). Without RISC3D a box says so when a game
+  starts: Continue draws in software, far too slow to play; Quit stops.
 - SharedUnixLibrary and ARMEABISupport (from PackMan).
 - For sound: SharedSoundBuffer and StreamManager in !System. Without them it's silent.
 - About 200 MB of free memory.
 
 Known limits
 ------------
-- On a Pi 4 with a RISC3D older than 0.22, games stop with "Failed to allocate device memory
-  for BO" unless !MesaLibs is in !Boot.Resources too. Update RISC3D, or install !MesaLibs, and
-  restart.
 - Use a 16M colour desktop mode. In a 64K colour mode the game's picture comes out garbled
   (riscos-mesa's OpenGL window code, reported).
 - No joystick yet: the keyboard only.
@@ -71,6 +72,7 @@ Known limits
 Licence
 -------
 mupen64plus is GPL version 2; this port is too (the text is in Licence). The libraries built
-into it (Mesa, SDL2, zlib, UnixLib, libpng and others) keep their own licences: see Licences.
+into it (SDL2, zlib, UnixLib, libpng and others) and Mesa, which it loads from !MesaLibs, keep
+their own licences: see Licences.
 RISC OS port of Mupen64Plus: Copyright (C) 2026 David Sharp.
 Source: https://github.com/davidpsharp/riscos-mupen64plus

@@ -10,5 +10,16 @@ RMEnsure SharedUnixLibrary 1.16 Error Mupen64Plus needs SharedUnixLibrary 1.16 o
 RMEnsure ARMEABISupport 1.03 IfThere System:Modules.ARMEABISupport Then RMLoad System:Modules.ARMEABISupport
 RMEnsure ARMEABISupport 1.03 Error Mupen64Plus needs ARMEABISupport 1.03 or later (from PackMan)
 
+| The emulator loads Mesa (OpenGL, EGL and the Pi 4's GPU library) from !MesaLibs through
+| !SharedLibs' loader (a "mixed" program), so a newer !MesaLibs reaches it without a new
+| Mupen64Plus. Booting !MesaLibs puts the loader into !SharedLibs if it's missing.
+If "<SharedLibs$Dir>"="" Then IfThere Boot:Resources.!SharedLibs.!Boot Then Run Boot:Resources.!SharedLibs.!Boot
+If "<MesaLibs$Dir>"="" Then IfThere Boot:Resources.!MesaLibs.!Boot Then Run Boot:Resources.!MesaLibs.!Boot
+If "<MesaLibs$Dir>"="" Then Error Mupen64Plus needs !MesaLibs (20.3.5-26 or later, from PackMan) in !Boot.Resources
+Unset Mupen64Plus$SO2
+IfThere SharedLibs:lib.ld-riscos-eabihf/so Then Set Mupen64Plus$SO2 1
+If "<Mupen64Plus$SO2>"="" Then Error Mupen64Plus needs !SharedLibs with ld-riscos/so/2 in !Boot.Resources: install !MesaLibs 20.3.5-26 or later from PackMan, which provides it
+Unset Mupen64Plus$SO2
+
 WimpSlot -min 2048K -max 2048K
 Run <Mupen64Plus$Dir>.!RunImage %*0 2>/<Mupen64Plus$Dir>/launcherlog

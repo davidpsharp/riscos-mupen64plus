@@ -38,7 +38,11 @@ It needs:
 - !RISC3D in `!Boot.Resources`, from
   [RISC3D's releases](https://github.com/adyoull/riscos-risc3d/releases). On a Pi 4 use 0.22 or
   later; with older ones !MesaLibs must be in `!Boot.Resources` too (see the report, item 2).
-  !MesaLibs isn't otherwise needed: the OpenGL libraries are built in.
+  !MesaLibs isn't otherwise needed by 0.2.0: the OpenGL libraries are built in.
+- From 0.2.1 (in PackMan's staging source now): !MesaLibs (riscos-mesa 20.3.5-26 or later)
+  and !SharedLibs in `!Boot.Resources`. The emulator loads OpenGL from !MesaLibs instead of
+  having it built in, so a newer !MesaLibs reaches it without a new Mupen64Plus. PackMan
+  installs both with it.
 - SharedUnixLibrary and ARMEABISupport (PackMan).
 - For sound, SharedSoundBuffer and StreamManager.
 - A 16M colour desktop: see the report, item 1.
@@ -50,8 +54,8 @@ No ROMs are included.
 On a Mac (or Linux) with Docker:
 
 ```
-docker build --platform linux/amd64 -t n64-riscos riscos/docker
-riscos/sdk.sh riscos/build.sh       # build/riscos/mupen64plus,ff8 (+ ELF with symbols)
+docker build --platform linux/amd64 -t n64-riscos-26 riscos/docker
+riscos/sdk.sh riscos/build.sh       # build/riscos/mupen64plus (ELF; Mesa from !MesaLibs)
 riscos/sdk.sh riscos/package.sh     # build/riscos/app/!Mupen64Plus
 riscos/release.sh                   # build/Mupen64Plus-riscos-<version>.zip (+ tests zip)
 ```

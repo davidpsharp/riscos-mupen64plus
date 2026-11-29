@@ -24,6 +24,9 @@ Unset N64_*
 | the emulator puts none of its own there; its commands come through Mupen64Plus$Command.
 Set Mupen64Plus$LauncherIcon 1
 Unset Mupen64Plus$Command
+| Mupen64 is an ELF file, run by !SharedLibs' loader, which finds Mesa in !MesaLibs (!Run has
+| checked that it's booted).
+Set Mupen64$LD$Env "LD_LIBRARY_PATH=/MesaLibs:"
 WimpSlot -min 200000K -max 200000K
 Run <Mupen64Plus$Dir>.Mupen64 --configdir /<Choices$Write>/Mupen64Plus %*0 >/<Choices$Write>/Mupen64Plus/stdout 2>/<Choices$Write>/Mupen64Plus/stderr
 Unset Mupen64Plus$LauncherIcon
