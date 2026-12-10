@@ -3,6 +3,11 @@
 Mupen64Plus, the Nintendo 64 emulator, ported to RISC OS 5. It draws with OpenGL through
 riscos-mesa and Andy Youll's RISC3D, so it uses the GPU where RISC3D has one.
 
+![Zelda: Ocarina of Time's title screen in a desktop window on a Raspberry Pi 4](https://github.com/davidpsharp/riscos-mupen64plus/releases/download/riscos-v0.2.0/zelda-title-pi4.png)
+
+*Ocarina of Time in a desktop window on a Raspberry Pi 4, drawn on its GPU.
+[Download](https://davidsharp.com/riscos/n64) or install it through PackMan (below).*
+
 - **Runs on:**
   - a native Raspberry Pi 4 (V3DRender);
   - RoMac (RISC OS on a Mac, RISC3D on the Mac's GPU);
