@@ -9,7 +9,35 @@ test ROM that shows the need. The RoMac agent (and David) decide.
 | 1 | OpenGL ES 3.0 contexts in `romac-3d` | GLideN64's GLES 3 build (phase 6) | sent 2026-11-27 as a joint request with riscos-yabasanshiro (Saturn, ES 3.0), David agreed; write-up in `~/code/riscos-yabasanshiro/ports/saturn/romac-requests.md` |
 | 2 | (if measured) Tarmac behaviour under new_dynarec: cache thrash or `cacheflush` storms | dynarec speed on RoMac (phase 5) | not needed so far: the dynarec runs games above full speed |
 | 3 | Mac game controllers as RISC OS joysticks (`Joystick_Read`), details below | David's Xbox One controller (USB-C or Bluetooth) for mupen64plus on RoMac | sent 2026-11-22; superseded 2026-11-27 (see below) |
-| 4 | A Pi-strict mode: alignment faults, code written without a flush keeps running stale, execute-never, details below | RoMac passed code that crashes on a Pi 4 (riscos-half-life's save games; maybe our Pi-only dynarec crash); David wants RoMac representative enough for efficient testing | sent 2026-11-28, David agreed; RoMac: after the RoMac/RoWin release, items 1 and 3 need Tarmac changes, `RUNWAY_PI_STRICT=1` |
+| 4 | A Pi-strict mode: alignment faults, code written without a flush keeps running stale, execute-never, details below | RoMac passed code that crashes on a Pi 4 (riscos-half-life's save games; maybe our Pi-only dynarec crash); David wants RoMac representative enough for efficient testing | sent 2026-11-28, David agreed; RoMac: after the RoMac/RoWin release, items 1 and 3 need Tarmac changes, `RUNWAY_PI_STRICT=1`; re-raised 2026-12-10 (David), copy to tarmac, not waited on; item 2 (stale code) ready the same day on rol-run's pi-strict branch (4b641d1), `RUNWAY_PI_STRICT=1` |
+| 5 | Mixed programs fail to start with riscos-mesa 20.3.5-27's !MesaLibs, details below | every mixed port (Mupen64Plus, Quake 3, Doom 3) stops on RoMac once a user updates !MesaLibs to -27; a Pi 4 runs the same files | sent 2026-12-10; answered the same day: not RoMac. riscos-n64's target ran rol-run's build-mac 0.1.229, with the old RISC OS set (NativeSupport 0.48); NativeSupport 0.51 (RoMac 0.1.428's set) loads it. `tools/romac-target.sh` now uses /Applications/RoMac.app |
+
+## 5. Mixed programs and !MesaLibs 20.3.5-27
+
+**Seen 10 Dec 2026, on riscos-n64's throwaway RoMac** (`tools/romac-target.sh`; David's own disc still
+has -26). Its !MesaLibs was replaced by the -27 devkit's (`riscos/!MesaLibs`, release v20.3.5-27,
+2 Dec). Every mixed program then stops before `main`, as ld-riscos/so/2 loads libMesaGPU:
+
+```
+IXFS::ROL.$.riscos.HardDisc4.Work.q3test: Text relocation of data symbol '' found:
+ MesaLibs:libMesaGPU/so/1 (offset 0xE7F109F8)
+```
+
+- The same happens with Mupen64Plus 0.2.1 (offset 0xE7F109F4), ioquake3 0.2.2 and dhewm3 0.2.5, all
+  of them linked against -26.
+- With -26's !MesaLibs all three run on RoMac.
+- On pi4-socrates (RISC OS 5.30) the same Mupen64 binary runs with the same -27 files, loaded from a
+  private directory through `LD_LIBRARY_PATH`.
+- crossdev's `check-shared-lib.sh` passes -27's libMesaGPU ("PIC"), and `readelf -d` shows no TEXTREL.
+- SOManager is the same on both: 2021-12-20, 0x7014 bytes. The loader (`ld-riscos-eabihf.so`, 29604
+  bytes) is the same too.
+- -27's libMesaGPU is 19.4 MB, against 18.7 MB in -26. Since the offset looks like a negative
+  32-bit value, the cause may be where RoMac's SOManager area puts the library.
+
+**Answer (rol-run, 10 Dec):** NativeSupport 0.48 in the old set that rol-run's build-mac 0.1.229 bundles. With 0.51 (riscos-support 1.0.0095-1, RoMac 0.1.428) it loads; RoMac's release ships that set. riscos-kb lessons/2026-12-10-mesalibs-27-needs-newer-nativesupport.md.
+
+**Request (as sent):** find out why RoMac's loader path rejects it while a Pi doesn't. Users who update
+!MesaLibs through PackMan will hit this on RoMac.
 
 ## 4. A Pi-strict mode
 

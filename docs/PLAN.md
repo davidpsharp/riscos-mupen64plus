@@ -370,6 +370,31 @@ Lylat Wars, Perfect Dark, Turok 2, in `work/romzip`). On the Pi 4 (5.30, RISC3D 
   pi4-plato (V3D 4.2, Mesa 26.1.6, PackMan's !MesaLibs -26): Mario, dynarec, no limiter, 1800 VIs
   in 11.46 s mixed against 11.30 s for a static -26 build (1.4%; both about 157 VI/s).
 
+- **10 Dec 2026: the Pi-only crash is gone; 64K colour desktops work.** On pi4-socrates (5.30,
+  RISC3D 0.34, !MesaLibs -26), 0.2.1's Mupen64:
+  - Dynarec with dummy video, 3000 VIs each: Zelda (1293 VI/s) and Perfect Dark (1017).
+  - With Rice and the limiter, 2400-3600 VIs each: Zelda 59 VI/s, GoldenEye 57.5, Lylat Wars
+    58.6, Turok 2 47.3, Perfect Dark 44-46. All draw correctly.
+  - A static build from the same toolchain (crossdev 1.14, devkit -26, `-DN64_MIXED=OFF`) also
+    runs Zelda. So the fix came with the toolchain or devkit (UnixLib 5.0.3.12, Mesa -26), not the
+    mixed linking. It wasn't bisected further.
+  - Under RoMac's new Pi-strict mode (rol-run branch pi-strict 4b641d1: stale code until
+    cacheflush), Zelda and Perfect Dark run 3000 VIs on the dynarec. That fits the dynarec's
+    flushes being right.
+- 64K colour desktop on the Pi 4's GPU: Mario draws correctly with !MesaLibs -26 and with -27
+  (riscos-mesa fixed 16 bpp windows in -24). The 16M colour note is gone from !Help.
+- Speed, measured properly this time: Mario, 1800 VIs with no limiter, 9.62 s mixed against
+  9.49 s static (1.4%). The 29 Nov comparison ran the mixed build both times. `ro-run put` keeps
+  a `,xxx` suffix given in the destination as part of the name, so `put x,ff8 n64/mupen64plus,ff8`
+  made a second file and run-test still ran the old one. Give the destination without a suffix.
+- RoMac and !MesaLibs -27: every mixed program failed with "Text relocation of data symbol". The
+  cause was rol-run's build-mac 0.1.229, which carries NativeSupport 0.48 (request 5).
+  `tools/romac-target.sh` now runs /Applications/RoMac.app (0.1.428, NativeSupport 0.51), and
+  -27 works there.
+- Joypads: riscos-quake3's SDL driver (patch 10) is in its git stash, and a copy is in
+  `~/code/riscos-quake3/build/joypad-stash`. It's tested only with Rorth's fake pad on RoMac. It
+  is held until it has been discussed with Andy Youll (David's rule on patching his components).
+
 ## 10. Backlog
 
 Not now (David's call when to pick them up):

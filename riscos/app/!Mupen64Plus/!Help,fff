@@ -62,8 +62,8 @@ Needs
 
 Known limits
 ------------
-- Use a 16M colour desktop mode. In a 64K colour mode the game's picture comes out garbled
-  (riscos-mesa's OpenGL window code, reported).
+- On a Pi 4 most games run at full speed. The heaviest, such as Perfect Dark and Turok 2,
+  run at about three quarters of it.
 - No joystick yet: the keyboard only.
 - Alt+Enter also presses Start in the game (Return is Start).
 - Full screen at a window size the screen has no mode for (960 x 720, say) shows the picture

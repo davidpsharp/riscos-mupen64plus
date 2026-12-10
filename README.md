@@ -45,7 +45,8 @@ It needs:
   installs both with it.
 - SharedUnixLibrary and ARMEABISupport (PackMan).
 - For sound, SharedSoundBuffer and StreamManager.
-- A 16M colour desktop: see the report, item 1.
+- 0.2.0 needs a 16M colour desktop (see the report, item 1). From 0.2.1, with !MesaLibs
+  20.3.5-26 or later, 64K colour desktops work too.
 
 No ROMs are included.
 
