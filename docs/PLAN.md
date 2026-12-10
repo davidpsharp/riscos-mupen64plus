@@ -395,6 +395,20 @@ Lylat Wars, Perfect Dark, Turok 2, in `work/romzip`). On the Pi 4 (5.30, RISC3D 
   `~/code/riscos-quake3/build/joypad-stash`. It's tested only with Rorth's fake pad on RoMac. It
   is held until it has been discussed with Andy Youll (David's rule on patching his components).
 
+- **RoMac Pi-strict mode, 10 Dec 2026** (rol-run branch pi-strict 9d35800; `RUNWAY_PI_STRICT=1`,
+  run through /Applications/RoMac.app's Resources with `ROMAC_BIN` pointing at that build's
+  runway). It covers stale code until cacheflush, alignment faults for programs, execute-never
+  from RISC OS's access privileges, and OS_MMUControl 0 with a Pi 4's &C53A3F.
+  - It found one unaligned load: Rice's `CalculateRDRAMCRC` (FrameBuffer.cpp:640) reads
+    `*(uint32*)` through an odd byte pointer. Before OS_MMUControl existed there, that faulted
+    559,622 times in a loop. It now reads with memcpy under `__riscos__`.
+  - With `*Set Mupen64Plus$StrictAlign 1` (alignment faults left on, so code runs on Tarmac's
+    interpreter), Mario, Zelda, GoldenEye, Perfect Dark, Lylat Wars and Turok 2 each run 300 VIs
+    with Rice on the dynarec.
+  - To use it, start RoMac with `ROMAC_BIN=~/code/rol-run-pistrict/build-mac/runway
+    RUNWAY_PI_STRICT=1`, as `tools/romac-target.sh start` does otherwise. It's slow while
+    alignment checking is on.
+
 ## 10. Backlog
 
 Not now (David's call when to pick them up):

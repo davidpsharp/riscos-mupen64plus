@@ -637,7 +637,13 @@ uint32 CalculateRDRAMCRC(void *pPhysicalAddress, uint32 left, uint32 top, uint32
                 int x = dwAsmdwBytesPerLine - 4;
                 while(x >= 0)
                 {
+#ifdef __riscos__
+                    /* riscos-n64: pAsmStart can be odd (left is in texels), and a Pi runs with
+                     * alignment faults on, so read the word without assuming alignment */
+                    memcpy(&esi, pAsmStart + x, sizeof esi);
+#else
                     esi = *(uint32*)(pAsmStart + x);
+#endif
                     esi ^= x;
 
                     dwAsmCRC = (dwAsmCRC << 4) + ((dwAsmCRC >> 28) & 15);
