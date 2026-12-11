@@ -354,7 +354,7 @@ Lylat Wars, Perfect Dark, Turok 2, in `work/romzip`). On the Pi 4 (5.30, RISC3D 
   at once (this time pc 4, USR mode, r0 &022A6140 in app space above g_dev), so the toolchain's flush
   range isn't it. A full synchronise per compiled block (`=1`) is too slow to test on 5.30: 32 VIs
   in 48 s and the Pi stops answering the network. Experiment reverted.
-- RoMac request 4 (`docs/romac-requests.md`): a Pi-strict mode (alignment faults, stale code
+- RoMac request 4 (`docs/romac-requests.md`): a Pi-strict mode, since renamed Strict Hardware Mode (alignment faults, stale code
   without a flush via Tarmac's `tarmac_set_code_writes_said`, execute-never), so RoMac catches
   what only a Pi does today.
 - **29 Nov 2026 (0.2.1, PackMan staging 0.2.1-1): Mesa from !MesaLibs, not linked in** (David:
@@ -378,7 +378,7 @@ Lylat Wars, Perfect Dark, Turok 2, in `work/romzip`). On the Pi 4 (5.30, RISC3D 
   - A static build from the same toolchain (crossdev 1.14, devkit -26, `-DN64_MIXED=OFF`) also
     runs Zelda. So the fix came with the toolchain or devkit (UnixLib 5.0.3.12, Mesa -26), not the
     mixed linking. It wasn't bisected further.
-  - Under RoMac's new Pi-strict mode (rol-run branch pi-strict 4b641d1: stale code until
+  - Under RoMac's Strict Hardware Mode, then called Pi-strict (rol-run branch pi-strict 4b641d1: stale code until
     cacheflush), Zelda and Perfect Dark run 3000 VIs on the dynarec. That fits the dynarec's
     flushes being right.
 - 64K colour desktop on the Pi 4's GPU: Mario draws correctly with !MesaLibs -26 and with -27
@@ -395,7 +395,8 @@ Lylat Wars, Perfect Dark, Turok 2, in `work/romzip`). On the Pi 4 (5.30, RISC3D 
   `~/code/riscos-quake3/build/joypad-stash`. It's tested only with Rorth's fake pad on RoMac. It
   is held until it has been discussed with Andy Youll (David's rule on patching his components).
 
-- **RoMac Pi-strict mode, 10 Dec 2026** (rol-run branch pi-strict 9d35800; `RUNWAY_PI_STRICT=1`,
+- **RoMac Strict Hardware Mode (RoMac/RoWin; called Pi-strict until 11 Dec 2026), 10 Dec 2026**
+  (rol-run branch pi-strict 9d35800, renamed at e40ba57; `RUNWAY_STRICT_HARDWARE=1`,
   run through /Applications/RoMac.app's Resources with `ROMAC_BIN` pointing at that build's
   runway). It covers stale code until cacheflush, alignment faults for programs, execute-never
   from RISC OS's access privileges, and OS_MMUControl 0 with a Pi 4's &C53A3F.
@@ -406,8 +407,10 @@ Lylat Wars, Perfect Dark, Turok 2, in `work/romzip`). On the Pi 4 (5.30, RISC3D 
     interpreter), Mario, Zelda, GoldenEye, Perfect Dark, Lylat Wars and Turok 2 each run 300 VIs
     with Rice on the dynarec.
   - To use it, start RoMac with `ROMAC_BIN=~/code/rol-run-pistrict/build-mac/runway
-    RUNWAY_PI_STRICT=1`, as `tools/romac-target.sh start` does otherwise. It's slow while
-    alignment checking is on.
+    RUNWAY_STRICT_HARDWARE=1` (or tick it in RoMac's Settings menu; defaults key
+    `StrictHardwareMode`), as `tools/romac-target.sh start` does otherwise. `RUNWAY_STRICT_ALIGN=0`
+    starts with alignment checking off. It's slow while alignment checking is on. Its module is
+    StrictHW (`StrictHW$On`) and its log lines start "Strict hardware:".
 
 ## 10. Backlog
 
