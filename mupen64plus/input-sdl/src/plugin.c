@@ -36,6 +36,9 @@
 #include "m64p_types.h"
 #include "osal_dynamiclib.h"
 #include "plugin.h"
+#ifdef __riscos__
+#include "../../../src/riscospads/riscos_pads.h"   /* riscos-n64: USBJoystick pads as SDL pads */
+#endif
 #include "version.h"
 
 #ifdef __linux__
@@ -266,6 +269,9 @@ EXPORT m64p_error CALL PluginStartup(m64p_dynlib_handle CoreLibHandle, void *Con
             return M64ERR_SYSTEM_FAIL;
         }
 
+#ifdef __riscos__
+    RISCOS_Pads_Poll();     /* riscos-n64: USB pads become SDL joysticks before they're looked for */
+#endif
     PluginStartupPump();
 
     /* read plugin config from core config database, auto-config if necessary and update core database */
@@ -284,6 +290,9 @@ EXPORT m64p_error CALL PluginShutdown(void)
     l_DebugCallback = NULL;
     l_DebugCallContext = NULL;
 
+#ifdef __riscos__
+    RISCOS_Pads_Quit();     /* riscos-n64 */
+#endif
     /* quit the joystick subsystem if necessary */
     if (!l_joyWasInit)
         SDL_QuitSubSystem(SDL_INIT_JOYSTICK);
@@ -517,6 +526,11 @@ EXPORT void CALL GetKeys( int Control, BUTTONS *Keys )
     int b, axis_val, axis_max_val;
     SDL_Event event;
     unsigned char mstate;
+
+#ifdef __riscos__
+    if (Control == 0)
+        RISCOS_Pads_Poll(); /* riscos-n64: USB pads plugged in or out (once a frame) */
+#endif
 
     SDL_PumpEvents();
 

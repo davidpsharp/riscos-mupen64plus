@@ -32,6 +32,18 @@ The window must have the input focus (click on it). Other keys:
   F9           reset                   Insert       screenshot (into !Mupen64Plus.Screenshots)
   F           fast forward             Y            speed limiter on/off
 
+USB game pad (controller 1, with the keys)
+------------------------------------------
+Plug it in before the game starts, or while it runs. Mupen64Plus loads Richard Walker's
+USBJoystick module (its own copy, unless !System has 0.26 or later). On an Xbox-style pad:
+  Left stick   analogue stick          Start        Start
+  A            A                       X            B
+  Right stick  C buttons (also Y = C left, B = C down)
+  LB / RB      L / R                   Left trigger Z
+  D-pad        D-pad
+Settings from before 0.2.3 get the pad added the first time 0.2.3 runs, unless you changed
+controller 1's set-up yourself.
+
 Settings and saves
 ------------------
 Choices... on the icon's menu sets the window size, full screen at the start, the speed in
@@ -64,7 +76,7 @@ Known limits
 ------------
 - On a Pi 4 most games run at full speed. The heaviest, such as Perfect Dark and Turok 2,
   run at about three quarters of it.
-- No joystick yet: the keyboard only.
+- Game pads: controller 1 only, and no rumble.
 - Alt+Enter also presses Start in the game (Return is Start).
 - Full screen at a window size the screen has no mode for (960 x 720, say) shows the picture
   in a corner of the nearest bigger mode.

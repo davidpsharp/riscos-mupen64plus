@@ -777,6 +777,43 @@ bool Write_Settings(std::vector<Setting> const & settings)
 	return fclose(f) == 0;
 }
 
+// From 0.2.3 the first N64 controller is the keyboard and the first USB game pad together (see
+// Defaults' Input-SDL-Control1). Settings from before then have it on the keyboard alone: give
+// them the pad too, leaving any line someone has changed from the old default as it is.
+void Upgrade_Pad_Settings(void)
+{
+	static char const * const Old[][3] = {	// key, old default, new default
+		{"DPad R", "key(100)", "key(100) button(14)"},
+		{"DPad L", "key(97)", "key(97) button(13)"},
+		{"DPad D", "key(115)", "key(115) button(12)"},
+		{"DPad U", "key(119)", "key(119) button(11)"},
+		{"Start", "key(13)", "key(13) button(6)"},
+		{"Z Trig", "key(122)", "key(122) axis(4+,0)"},
+		{"B Button", "key(306)", "key(306) button(2)"},
+		{"A Button", "key(304)", "key(304) button(0)"},
+		{"C Button R", "key(108)", "key(108) axis(2+,16384)"},
+		{"C Button L", "key(106)", "key(106) axis(2-,16384) button(3)"},
+		{"C Button D", "key(107)", "key(107) axis(3+,16384) button(1)"},
+		{"C Button U", "key(105)", "key(105) axis(3-,16384)"},
+		{"R Trig", "key(99)", "key(99) button(10)"},
+		{"L Trig", "key(120)", "key(120) button(9)"},
+		{"X Axis", "key(276,275)", "key(276,275) axis(0-,0+)"},
+		{"Y Axis", "key(273,274)", "key(273,274) axis(1-,1+)"},
+	};
+	char const * const Section = "Input-SDL-Control1";
+	std::vector<std::string> lines = Read_Lines();
+	if (lines.empty() || Get_Setting(lines, Section, "mode") != "2" || Get_Setting(lines, Section, "name") != "Keyboard") {
+		return;	// new settings, or someone's own controller set-up
+	}
+	std::vector<Setting> settings = {{Section, "mode", "0"}, {Section, "device", "0"}};
+	for (auto const & old : Old) {
+		if (Get_Setting(lines, Section, old[0]) == old[1]) {
+			settings.push_back({Section, old[0], std::string("\"") + old[2] + "\""});
+		}
+	}
+	Write_Settings(settings);
+}
+
 /* --- the Choices window -------------------------------------------------------------------- */
 
 int ChoicesWindow = -1;
@@ -1287,6 +1324,7 @@ int main(int argc, char ** argv)
 	Build_Menu();
 	Put_Icon_On_Bar();
 	fprintf(stderr, "launcher: %s on the icon bar\n", LAUNCHER_VERSION);
+	Upgrade_Pad_Settings();
 	// a ROM given to !Run (as by a double-click, once ROMs have a file type): play it
 	if (argc > 1) {
 		Play(argv[1]);

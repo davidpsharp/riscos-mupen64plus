@@ -23,6 +23,7 @@ else
 fi
 cp build/riscos/launcher,ff8 "$A/!RunImage,ff8"
 cp "$RISCOS_DEVKIT/riscos/PThrTicker,ffa" "$A/"
+cp "riscos/usbjoystick/USBJoystick,ffa" "$A/"   # Richard Walker's USB game pad module (Apache-2.0)
 cp mupen64plus/core/data/mupen64plus.ini "$A/Data/mupen64plus.ini,fff"
 cp mupen64plus/video-rice/data/RiceVideoLinux.ini "$A/Data/RiceVideoLinux.ini,fff"
 cp mupen64plus/input-sdl/data/InputAutoCfg.ini "$A/Data/InputAutoCfg.ini,fff"
@@ -31,5 +32,9 @@ cp mupen64plus/core/doc/gpl-license "$A/Licence,fff"
 # !MesaLibs) and libpng
 { cat "$RISCOS_DEVKIT/LICENCES.txt"
   printf '\n===========================================================================\n\nlibpng\n\n'
-  cat third_party/libpng/LICENSE; } > "$A/Licences,fff"
+  cat third_party/libpng/LICENSE
+  printf '\n===========================================================================\n\nriscospads (USB game pads for SDL; zlib)\n\n'
+  sed -n '/Copyright/,/distribution\./p' src/riscospads/riscos_pads.h
+  printf '\n===========================================================================\n\nUSBJoystick (Richard Walker)\n\n'
+  cat riscos/usbjoystick/LICENSE; } > "$A/Licences,fff"
 ls -l "$A"

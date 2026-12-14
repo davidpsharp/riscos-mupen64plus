@@ -3,6 +3,9 @@
 | <Choices$Write>.Mupen64Plus; its output goes to stdout and stderr there.
 | RISC OS port of Mupen64Plus. Copyright (C) 2026 David Sharp. GPL-2.0.
 RMEnsure PThreadTicker 0.03 RMLoad <Mupen64Plus$Dir>.PThrTicker
+| USB game pads: Richard Walker's USBJoystick, from !System if it has 0.26 or later, else ours (a failure to load is ignored: no pads, the keyboard still works).
+RMEnsure USBJoystick 0.26 IfThere System:Modules.USBJoystick Then RMLoad System:Modules.USBJoystick
+RMEnsure USBJoystick 0.26 X RMLoad <Mupen64Plus$Dir>.USBJoystick
 RMEnsure RISC3D 0.05 Error Mupen64Plus needs !RISC3D (RISC3D 0.05 or later) in !Boot.Resources, to draw with OpenGL
 
 | Sound: SharedSoundBuffer and StreamManager if they're in !System; silent without them.
