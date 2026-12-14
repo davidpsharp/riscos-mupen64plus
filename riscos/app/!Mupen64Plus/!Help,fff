@@ -48,7 +48,7 @@ Needs
 -----
 - RISC OS 5 on an ARMv7 machine with VFPv3 (a Raspberry Pi 2 or later), or RISC OS on Linux,
   or RoMac.
-- For OpenGL: !MesaLibs (riscos-mesa 20.3.5-26 or later) and !SharedLibs in !Boot.Resources,
+- For OpenGL: !MesaLibs (riscos-mesa 20.3.5-28 or later) and !SharedLibs in !Boot.Resources,
   and !RISC3D (0.22 or later on a Pi 4; restart after installing it). The emulator loads
   OpenGL from !MesaLibs, so a newer one reaches it without a new Mupen64Plus. All three come
   from PackMan: installing Mupen64Plus there installs them too. !MesaLibs and RISC3D are in

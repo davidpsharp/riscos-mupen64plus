@@ -60,7 +60,7 @@ No ROMs are included.
 On a Mac (or Linux) with Docker:
 
 ```
-docker build --platform linux/amd64 -t n64-riscos-26 riscos/docker
+docker build --platform linux/amd64 -t n64-riscos-28 riscos/docker
 riscos/sdk.sh riscos/build.sh       # build/riscos/mupen64plus (ELF; Mesa from !MesaLibs)
 riscos/sdk.sh riscos/package.sh     # build/riscos/app/!Mupen64Plus
 riscos/release.sh                   # build/Mupen64Plus-riscos-<version>.zip (+ tests zip)

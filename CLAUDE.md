@@ -15,7 +15,7 @@ Status and progress: `docs/PLAN.md` (section 9). The plan, phases and open quest
 Build and test:
 - Mac (host tests): `cmake -S . -B build/mac -G Ninja && ninja -C build/mac`; run headless with
   `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy` and `--gfx dummy` (never open windows on the Mac).
-- RISC OS: `docker build --platform linux/amd64 -t n64-riscos-26 riscos/docker` once, then
+- RISC OS: `docker build --platform linux/amd64 -t n64-riscos-28 riscos/docker` once, then
   `riscos/sdk.sh riscos/build.sh` -> `build/riscos/mupen64plus`, a mixed program (ELF, Mesa
   loaded from !MesaLibs, never linked in: David, 29 Nov 2026; `-DN64_MIXED=OFF` only for
   comparisons, which gives `mupen64plus,ff8`);
