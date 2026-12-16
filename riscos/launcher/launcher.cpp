@@ -802,16 +802,38 @@ void Upgrade_Pad_Settings(void)
 	};
 	char const * const Section = "Input-SDL-Control1";
 	std::vector<std::string> lines = Read_Lines();
-	if (lines.empty() || Get_Setting(lines, Section, "mode") != "2" || Get_Setting(lines, Section, "name") != "Keyboard") {
-		return;	// new settings, or someone's own controller set-up
+	if (lines.empty()) {
+		return;
 	}
-	std::vector<Setting> settings = {{Section, "mode", "0"}, {Section, "device", "0"}};
-	for (auto const & old : Old) {
-		if (Get_Setting(lines, Section, old[0]) == old[1]) {
-			settings.push_back({Section, old[0], std::string("\"") + old[2] + "\""});
+	std::vector<Setting> settings;
+	if (Get_Setting(lines, Section, "mode") == "2" && Get_Setting(lines, Section, "name") == "Keyboard") {
+		settings = {{Section, "mode", "0"}, {Section, "device", "0"}};
+		for (auto const & old : Old) {
+			if (Get_Setting(lines, Section, old[0]) == old[1]) {
+				settings.push_back({Section, old[0], std::string("\"") + old[2] + "\""});
+			}
 		}
 	}
-	Write_Settings(settings);
+	// From 0.2.4 controllers 2-4 are the second to fourth pads, each alone (the emulator leaves
+	// one unplugged when its pad isn't there). Before, they were off: switch on any still as they were.
+	for (int n = 2; n <= 4; n++) {
+		std::string const section = "Input-SDL-Control" + std::to_string(n);
+		if (Get_Setting(lines, section.c_str(), "mode") != "2" || Get_Setting(lines, section.c_str(), "plugged") != "False" ||
+		    Get_Setting(lines, section.c_str(), "name") != "") {
+			continue;	// someone's own set-up
+		}
+		settings.push_back({section, "mode", "0"});
+		settings.push_back({section, "device", std::to_string(n - 1)});
+		settings.push_back({section, "plugged", "True"});
+		for (auto const & old : Old) {
+			std::string pad = old[2];
+			pad = pad.substr(pad.find(' ') + 1);	// the pad part, without the key
+			settings.push_back({section, old[0], "\"" + pad + "\""});
+		}
+	}
+	if (!settings.empty()) {
+		Write_Settings(settings);
+	}
 }
 
 /* --- the Choices window -------------------------------------------------------------------- */

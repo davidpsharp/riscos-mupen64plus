@@ -737,6 +737,21 @@ void load_configuration(int bPreConfig)
         ConfigDeleteSection("AutoConfig0");
     }
 
+#ifdef __riscos__
+    /* riscos-n64: controllers 2-4 are each a USB pad alone (SDL joystick 1-3, see Defaults); one
+       whose pad isn't there when the game starts is left unplugged, so a game doesn't see idle
+       players. Controller 1 has the keyboard too, so it stays plugged in. */
+    for (j = 1; j < 4; j++)
+    {
+        if (ControlMode[j] == E_MODE_MANUAL && controller[j].control->Present &&
+            controller[j].device >= sdlNumJoysticks)
+        {
+            controller[j].control->Present = 0;
+            if (!bPreConfig)
+                DebugMessage(M64MSG_INFO, "N64 Controller #%i: no SDL joystick %i, so not plugged in", j + 1, controller[j].device);
+        }
+    }
+#endif
     /* see how many joysticks are plugged in */
     joy_plugged = 0;
     for (j = 0; j < 4; j++)

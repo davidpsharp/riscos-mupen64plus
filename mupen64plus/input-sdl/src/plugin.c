@@ -547,7 +547,7 @@ EXPORT void CALL GetKeys( int Control, BUTTONS *Keys )
 
     for ( b = 0; b < 4; ++b )
     {
-        if (controller[b].device >= 0)
+        if (controller[b].device >= 0 && controller[b].control->Present)   /* riscos-n64: not unplugged ones */
         {
             if (!SDL_JoystickGetAttached(controller[b].joystick))
                 controller[b].joystick = SDL_JoystickOpen(controller[b].device);
