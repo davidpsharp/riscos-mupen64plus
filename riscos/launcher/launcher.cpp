@@ -788,7 +788,7 @@ void Upgrade_Pad_Settings(void)
 		{"DPad D", "key(115)", "key(115) button(12)"},
 		{"DPad U", "key(119)", "key(119) button(11)"},
 		{"Start", "key(13)", "key(13) button(6)"},
-		{"Z Trig", "key(122)", "key(122) axis(4+,0)"},
+		{"Z Trig", "key(122)", "key(122) axis(4+,16384)"},
 		{"B Button", "key(306)", "key(306) button(2)"},
 		{"A Button", "key(304)", "key(304) button(0)"},
 		{"C Button R", "key(108)", "key(108) axis(2+,16384)"},
@@ -829,6 +829,15 @@ void Upgrade_Pad_Settings(void)
 			std::string pad = old[2];
 			pad = pad.substr(pad.find(' ') + 1);	// the pad part, without the key
 			settings.push_back({section, old[0], "\"" + pad + "\""});
+		}
+	}
+	// 0.2.3 and 0.2.4 counted the left trigger as Z from half way. Some pads' (Google Stadia's) read
+	// half way at rest through USBJoystick, holding Z down: from 0.2.5 it's three quarters.
+	for (int n = 1; n <= 4; n++) {
+		std::string const section = "Input-SDL-Control" + std::to_string(n);
+		std::string const z = Get_Setting(lines, section.c_str(), "Z Trig");
+		if (z == "key(122) axis(4+,0)" || z == "axis(4+,0)") {
+			settings.push_back({section, "Z Trig", "\"" + z.substr(0, z.size() - 2) + "16384)\""});
 		}
 	}
 	if (!settings.empty()) {
