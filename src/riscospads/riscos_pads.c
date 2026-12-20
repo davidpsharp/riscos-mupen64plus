@@ -31,6 +31,7 @@
 
 #include <kernel.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "SDL.h"
@@ -283,20 +284,49 @@ static void pad_parse_mapping(pad *p, const char *fields)
     }
 }
 
+/* RISCOSPads$Debug set: what each pad reports, the mapping chosen, and
+   its raw axis values as they change, to stderr */
+static int pad_debug(void)
+{
+    static int debug = -1;
+    if (debug < 0) {
+        const char *v = getenv("RISCOSPads$Debug");
+        debug = v && *v;
+    }
+    return debug;
+}
+
+/* Pads that USBJoystick reports differently from SDL's macOS driver, as
+   mappings in SDL's form (vendor and product; any version). Checked first.
+   - Google Stadia Controller: USBJoystick 0.26 gives its analogue triggers
+     (Simulation page Accelerator and Brake) only as buttons 18 (right) and
+     19 (left), not as axes 4 and 5. */
+static const char *const riscos_pads_fixes[] = {
+    "03000000d11800000094000000000000,Google Stadia Controller,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:b19,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:b18,rightx:a2,righty:a3,start:b7,x:b2,y:b3,",
+    NULL
+};
+
 /* SDL's mapping for the pad, by USB IDs (and version if one matches); the
    name it gives goes in name. */
 static const char *pad_find_mapping(const pad *p, char *name, size_t name_size)
 {
     char want[33];
     const char *best = NULL;
-    int i;
+    int i, best_fixed = 0;
 
     /* SDL's GUID for a USB HID device on macOS: bus, CRC (0), vendor,
        product and version, 16 bits each and little endian, with gaps */
     snprintf(want, sizeof(want), "03000000%02x%02x0000%02x%02x0000%02x%02x0000",
              p->vendor & 0xFF, p->vendor >> 8, p->product & 0xFF, p->product >> 8,
              p->version & 0xFF, p->version >> 8);
-    for (i = 0; riscos_pads_mappings[i]; i++) {
+    for (i = 0; riscos_pads_fixes[i]; i++) {
+        if (strncmp(riscos_pads_fixes[i], want, 24) == 0) {
+            best = riscos_pads_fixes[i];
+            best_fixed = 1;
+            break;
+        }
+    }
+    for (i = 0; !best_fixed && riscos_pads_mappings[i]; i++) {
         const char *m = riscos_pads_mappings[i];
         if (strncmp(m, want, 32) == 0) {
             best = m;
@@ -389,6 +419,23 @@ static void SDLCALL pad_update(void *userdata)
     count = r.r[2];
     values = (const Sint32 *)r.r[3];
     buttons = (Uint32)r.r[4];
+    if (pad_debug()) {
+        static Sint32 last[MAX_SLOTS][MAX_AXES];
+        static Uint32 last_buttons[MAX_SLOTS];
+        int changed = buttons != last_buttons[slot];
+        for (i = 0; i < count && i < MAX_AXES; i++)
+            if (values[i] - last[slot][i] > 8 || last[slot][i] - values[i] > 8)
+                changed = 1;
+        if (changed) {
+            fprintf(stderr, "riscospads: slot %d buttons %08x axes", slot, (unsigned)buttons);
+            for (i = 0; i < count && i < MAX_AXES; i++) {
+                fprintf(stderr, " %d", (int)values[i]);
+                last[slot][i] = values[i];
+            }
+            fprintf(stderr, "\n");
+            last_buttons[slot] = buttons;
+        }
+    }
 
     for (i = 0; i < p->naxes; i++) {
         Sint64 v = 0;
@@ -491,6 +538,27 @@ static void pad_add(int slot, const pad_device_info *info, Uint16 version)
     pad_read_axes(slot, p);
 
     fields = pad_find_mapping(p, p->name, sizeof(p->name));
+    if (pad_debug()) {
+        _kernel_swi_regs r;
+        int i;
+        fprintf(stderr, "riscospads: slot %d: %s, USB %04x:%04x version %04x, %d buttons, %d axes\n",
+                slot, info->product ? info->product : "?", p->vendor, p->product, p->version,
+                (int)info->num_buttons, (int)info->num_axes);
+        fprintf(stderr, "riscospads: mapping: %s\n", fields ? fields : "none (generic)");
+        r.r[0] = slot;
+        if (!_kernel_swi(Joystick_AxisInfo, &r, &r)) {
+            for (i = 0; i < r.r[2]; i++) {
+                const pad_axis_info *a = (const pad_axis_info *)((const Uint8 *)r.r[3] + i * r.r[1]);
+                fprintf(stderr, "riscospads:   module axis %d: page %x usage %x type %u %s min %d mid %d max %d%s\n",
+                        i, (unsigned)a->hid_usage_page, (unsigned)a->hid_usage, (unsigned)a->type,
+                        a->name ? a->name : "", (int)a->min, (int)a->mid, (int)a->max,
+                        a->is_digital ? " digital" : "");
+            }
+        }
+        for (i = 0; i < p->naxes; i++)
+            fprintf(stderr, "riscospads:   a%d = module axis %d\n", i, p->axis[i]);
+        fprintf(stderr, "riscospads:   hat = module axes %d, %d\n", p->hat_x, p->hat_y);
+    }
     if (fields) {
         pad_parse_mapping(p, fields);
     } else {
