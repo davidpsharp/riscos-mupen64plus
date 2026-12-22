@@ -39,6 +39,53 @@
 #ifdef __riscos__
 #include "../../../src/riscospads/riscos_pads.h"   /* riscos-n64: USBJoystick pads as SDL pads */
 #endif
+
+#ifdef __riscos__
+/* riscos-n64: riscospads' pads are SDL game controllers, and the settings (Defaults) number
+   their buttons and axes as SDL's standard layout (A = 0 ... D-pad right = 14; left stick 0, 1,
+   right stick 2, 3, triggers 4, 5). SDL numbers a virtual pad's raw buttons and axes counting only
+   those it has, so on a pad without Guide, say, raw button 6 isn't Start: read such a pad through
+   the game controller API, whose numbers are always the standard ones. */
+static SDL_GameController *riscos_gc[4];
+
+static void riscos_gc_open(int c)
+{
+    if (riscos_gc[c])
+        SDL_GameControllerClose(riscos_gc[c]);
+    riscos_gc[c] = NULL;
+    if (controller[c].joystick && SDL_IsGameController(controller[c].device))
+        riscos_gc[c] = SDL_GameControllerOpen(controller[c].device);
+}
+
+static void riscos_gc_close(int c)
+{
+    if (riscos_gc[c])
+        SDL_GameControllerClose(riscos_gc[c]);
+    riscos_gc[c] = NULL;
+}
+
+static int joy_button(int c, int index)
+{
+    if (riscos_gc[c])
+        return index < SDL_CONTROLLER_BUTTON_MAX && SDL_GameControllerGetButton(riscos_gc[c], (SDL_GameControllerButton)index);
+    return SDL_JoystickGetButton(controller[c].joystick, index);
+}
+
+static int joy_axis(int c, int index)
+{
+    if (riscos_gc[c]) {
+        int v = index < SDL_CONTROLLER_AXIS_MAX ? SDL_GameControllerGetAxis(riscos_gc[c], (SDL_GameControllerAxis)index) : 0;
+        /* the API gives triggers as 0 (released) to 32767; the settings expect -32768 to 32767 */
+        if (index == SDL_CONTROLLER_AXIS_TRIGGERLEFT || index == SDL_CONTROLLER_AXIS_TRIGGERRIGHT)
+            v = v * 2 - 32768;
+        return v;
+    }
+    return SDL_JoystickGetAxis(controller[c].joystick, index);
+}
+#else
+#define joy_button(c, index) SDL_JoystickGetButton(controller[c].joystick, index)
+#define joy_axis(c, index) SDL_JoystickGetAxis(controller[c].joystick, index)
+#endif
 #include "version.h"
 
 #ifdef __linux__
@@ -270,6 +317,7 @@ EXPORT m64p_error CALL PluginStartup(m64p_dynlib_handle CoreLibHandle, void *Con
         }
 
 #ifdef __riscos__
+    SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER);     /* riscos-n64: pads read as game controllers */
     RISCOS_Pads_Poll();     /* riscos-n64: USB pads become SDL joysticks before they're looked for */
 #endif
     PluginStartupPump();
@@ -291,7 +339,10 @@ EXPORT m64p_error CALL PluginShutdown(void)
     l_DebugCallContext = NULL;
 
 #ifdef __riscos__
+    for (int c = 0; c < 4; c++)
+        riscos_gc_close(c);
     RISCOS_Pads_Quit();     /* riscos-n64 */
+    SDL_QuitSubSystem(SDL_INIT_GAMECONTROLLER);
 #endif
     /* quit the joystick subsystem if necessary */
     if (!l_joyWasInit)
@@ -550,7 +601,12 @@ EXPORT void CALL GetKeys( int Control, BUTTONS *Keys )
         if (controller[b].device >= 0 && controller[b].control->Present)   /* riscos-n64: not unplugged ones */
         {
             if (!SDL_JoystickGetAttached(controller[b].joystick))
+            {
                 controller[b].joystick = SDL_JoystickOpen(controller[b].device);
+#ifdef __riscos__
+                riscos_gc_open(b);
+#endif
+            }
         }
     }
 
@@ -562,13 +618,13 @@ EXPORT void CALL GetKeys( int Control, BUTTONS *Keys )
         for( b = 0; b < 16; b++ )
         {
             if( controller[Control].button[b].button >= 0 )
-                if( SDL_JoystickGetButton( controller[Control].joystick, controller[Control].button[b].button ) )
+                if( joy_button(Control, controller[Control].button[b].button) )
                     controller[Control].buttons.Value |= button_bits[b];
 
             if( controller[Control].button[b].axis >= 0 )
             {
                 int deadzone = controller[Control].button[b].axis_deadzone;
-                axis_val = SDL_JoystickGetAxis( controller[Control].joystick, controller[Control].button[b].axis );
+                axis_val = joy_axis(Control, controller[Control].button[b].axis);
                 if (deadzone < 0)
                     deadzone = 16384; /* default */
                 if( (controller[Control].button[b].axis_dir < 0) && (axis_val <= -deadzone) )
@@ -602,14 +658,14 @@ EXPORT void CALL GetKeys( int Control, BUTTONS *Keys )
 
             if( controller[Control].axis[b].axis_a >= 0 )  /* up and left for N64 */
             {
-                int joy_val = SDL_JoystickGetAxis(controller[Control].joystick, controller[Control].axis[b].axis_a);
+                int joy_val = joy_axis(Control, controller[Control].axis[b].axis_a);
                 int axis_dir = controller[Control].axis[b].axis_dir_a;
                 if (joy_val * axis_dir > deadzone)
                     axis_val = -((abs(joy_val) - deadzone) * axis_max_val / range);
             }
             if( controller[Control].axis[b].axis_b >= 0 ) /* down and right for N64 */
             {
-                int joy_val = SDL_JoystickGetAxis(controller[Control].joystick, controller[Control].axis[b].axis_b);
+                int joy_val = joy_axis(Control, controller[Control].axis[b].axis_b);
                 int axis_dir = controller[Control].axis[b].axis_dir_b;
                 if (joy_val * axis_dir > deadzone)
                     axis_val = ((abs(joy_val) - deadzone) * axis_max_val / range);
@@ -625,10 +681,10 @@ EXPORT void CALL GetKeys( int Control, BUTTONS *Keys )
             }
 
             if( controller[Control].axis[b].button_a >= 0 )
-                if( SDL_JoystickGetButton( controller[Control].joystick, controller[Control].axis[b].button_a ) )
+                if( joy_button(Control, controller[Control].axis[b].button_a) )
                     axis_val = -axis_max_val;
             if( controller[Control].axis[b].button_b >= 0 )
-                if( SDL_JoystickGetButton( controller[Control].joystick, controller[Control].axis[b].button_b ) )
+                if( joy_button(Control, controller[Control].axis[b].button_b) )
                     axis_val = axis_max_val;
 
             if( b == 0 )
@@ -747,6 +803,9 @@ static void InitiateJoysticks(int cntrl)
         controller[cntrl].joystick = SDL_JoystickOpen(controller[cntrl].device);
         if (!controller[cntrl].joystick)
             DebugMessage(M64MSG_WARNING, "Couldn't open joystick for controller #%d: %s", cntrl + 1, SDL_GetError());
+#ifdef __riscos__
+        riscos_gc_open(cntrl);
+#endif
     } else {
         controller[cntrl].joystick = NULL;
     }
@@ -754,6 +813,9 @@ static void InitiateJoysticks(int cntrl)
 
 static void DeinitJoystick(int cntrl)
 {
+#ifdef __riscos__
+    riscos_gc_close(cntrl);
+#endif
     if (controller[cntrl].joystick) {
         SDL_JoystickClose(controller[cntrl].joystick);
         controller[cntrl].joystick = NULL;

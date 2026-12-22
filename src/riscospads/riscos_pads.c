@@ -409,7 +409,7 @@ static void SDLCALL pad_update(void *userdata)
     Sint32 out[NAXES];
     Uint8 pressed[NBUTTONS];
     Uint8 hat = SDL_HAT_CENTERED;
-    int i, count, slot = (int)(p - pads);
+    int i, n, count, slot = (int)(p - pads);
 
     if (!joystick || !p->present)
         return;
@@ -494,12 +494,15 @@ static void SDLCALL pad_update(void *userdata)
         }
     }
 
-    for (i = 0; i < NAXES; i++)
+    /* SDL numbers a virtual pad's axes and buttons by counting only those
+       in its masks (its mapping for a pad without Guide, say, has Start as
+       button 5, not 6), so count them the same way */
+    for (i = 0, n = 0; i < NAXES; i++)
         if (p->axis_mask & (1u << i))
-            SDL_JoystickSetVirtualAxis(joystick, i, (Sint16)SDL_clamp(out[i], -32768, 32767));
-    for (i = 0; i < NBUTTONS; i++)
+            SDL_JoystickSetVirtualAxis(joystick, n++, (Sint16)SDL_clamp(out[i], -32768, 32767));
+    for (i = 0, n = 0; i < NBUTTONS; i++)
         if (p->button_mask & (1u << i))
-            SDL_JoystickSetVirtualButton(joystick, i, pressed[i] ? SDL_PRESSED : SDL_RELEASED);
+            SDL_JoystickSetVirtualButton(joystick, n++, pressed[i] ? SDL_PRESSED : SDL_RELEASED);
 }
 
 /* SDL's device index for the pad, or -1 */
