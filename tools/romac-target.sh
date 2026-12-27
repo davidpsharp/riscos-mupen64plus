@@ -8,6 +8,8 @@
 #   tools/romac-target.sh stop
 #   tools/romac-target.sh status
 #
+# RUNWAY_HIRES: RoMac 0.2.2+ doubles the desktop on Retina screens; 0 by default here, so frame
+# rates compare with earlier ones (set 1 to test High Resolution).
 # ROMAC_APP: the RoMac.app to run (default the installed /Applications/RoMac.app, whose launcher keeps
 # work/romac's RISC OS set current: rol-run's build-mac 0.1.229 carried NativeSupport 0.48, which
 # can't load !MesaLibs 20.3.5-27, RoMac request 5).
@@ -82,7 +84,7 @@ start)
 	running && { echo "already running (pid $(cat "$pidf"))"; exit 0; }
 	[ -d "$data/hd4/!Rorth" ] || { echo "run setup first"; exit 1; }
 	ROMAC_RESOURCES=$res ROMAC_DATA=$data ROMAC_BIN=$app/Contents/MacOS/RoMac \
-	RUNWAY_NO_WINDOW=1 RUNWAY_ALLOW_UNTESTED=0 \
+	RUNWAY_NO_WINDOW=1 RUNWAY_ALLOW_UNTESTED=0 RUNWAY_HIRES=${RUNWAY_HIRES:-0} \
 		nohup "$res/romac" > "$log" 2>&1 &
 	echo $! > "$pidf"
 	echo "started, pid $!; log $log"
