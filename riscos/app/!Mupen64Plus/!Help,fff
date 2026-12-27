@@ -37,7 +37,7 @@ USB game pads
 The first pad is controller 1, with the keys; the second, third and fourth are controllers 2
 to 4, for multiplayer games. Plug them in before the game starts: a controller whose pad isn't
 there then is left unplugged (the first pad can also be plugged in while a game runs).
-Mupen64Plus loads Richard Walker's USBJoystick module (its own copy, unless !System has 0.26
+Mupen64Plus loads Richard Walker's USBJoystick module (its own copy, unless !System has 0.27
 or later). On an Xbox-style pad:
   Left stick   analogue stick          Start        Start
   A            A                       X            B

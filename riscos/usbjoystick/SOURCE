@@ -1,4 +1,6 @@
-USBJoystick 0.26, Richard Walker's USB joystick module (Apache-2.0): the GitLab CI
-release of gitlab.riscosopen.org/rwalker/usbjoystick, as riscos-flycast and riscos-quake3
-ship it. package.sh puts it in !Mupen64Plus, and its licence at the end of Licences; Game
-loads it if !System hasn't a copy of 0.26 or later.
+USBJoystick 0.27 (26 Dec 2026), Richard Walker's USB joystick module (Apache-2.0):
+!System.500.Modules.USBJoystick from USBJoystick027.zip, the release he published with its
+source (gitlab.riscosopen.org/rwalker/usbjoystick, built 26 Dec 2026 21:44; module sha1
+69a8837feb427f6ed27f5df23e1b2d7c7de18884). Only Richard's own releases go here. package.sh
+puts it in !Mupen64Plus, and its licence at the end of Licences; Game loads it if !System
+hasn't a copy of 0.27 or later.
